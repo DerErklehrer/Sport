@@ -10,7 +10,8 @@ const exercises={
  bandStep:{name:'Seitlicher Schritt mit Beinband',dose:'2 × 6 je Seite',reps:'sechs',side:true,cue:'Band knapp oberhalb der Knie. Seitlich hinaustreten und kontrolliert zum hüftbreiten Stand zurückkehren.',short:'Becken ruhig halten. Die Zehen zeigen nach vorn.'}
 };
 const lowerLegProgram=document.body.dataset.workout==='wade';
-const plans=lowerLegProgram?{A:['squatBrake'],B:['calfStraight','calfBent'],C:['bandStep'],Full:['squatBrake','calfStraight','calfBent','bandStep']}:{A:['bridge','rdl'],B:['bridge','split'],C:['step'],Full:['bridge','rdl','split','step']};
+const programs={wade:{A:['squatBrake'],B:['calfStraight','calfBent'],C:['bandStep'],Full:['squatBrake','calfStraight','calfBent','bandStep']},huefte:{A:['bridge','rdl'],B:['bridge','split'],C:['step'],Full:['bridge','rdl','split','step']}};
+const plans=programs[lowerLegProgram?'wade':'huefte'];
 const ui=Object.fromEntries(['planA','planB','planC','planFull','fullNote','exercise','position','dose','cue','phase','timer','advance','pause','reset','motion','sound','rest','audioNote','demo'].map(id=>[id,document.getElementById(id)]));
 const speech=window.speechSynthesis;
 let audio=null,plan=lowerLegProgram?'Full':'A',index=0,set=1,side=1,phase='ready',hold=false,end=0,remaining=0,lastBeep=4;
@@ -31,7 +32,7 @@ ui.advance.addEventListener('click',()=>{enableAudio();if(plan==='Full'){startFu
 ui.pause.addEventListener('click',()=>{enableAudio();if(plan==='Full'){toggleFullPause();return;}hold=!hold;if(hold){if(phase==='rest')remaining=Math.max(0,end-Date.now());speech?.cancel();}else if(phase==='rest'){end=Date.now()+remaining;}else{announce(false);}render();});
 ui.reset.addEventListener('click',reset);
 ui.sound.addEventListener('change',()=>{if(ui.sound.checked)enableAudio();else speech?.cancel();});
-ui.rest.addEventListener('change',()=>{if(plan==='Full'&&phase==='ready')renderFull();});
+ui.rest.addEventListener('change',()=>{updateDurations();if(plan==='Full'&&phase==='ready')renderFull();});
 ui.motion.addEventListener('click',()=>{motion=!motion;render();});
 for(const key of Object.keys(plans))ui['plan'+key].addEventListener('click',()=>{plan=key;reset();});
 setInterval(()=>{if(plan==='Full'){tickFull();return;}if(phase!=='rest'||hold)return;const seconds=Math.ceil((end-Date.now())/1000);if(seconds<=0){nextSet();return;}ui.timer.textContent=String(seconds);if(seconds<=3&&seconds<lastBeep){lastBeep=seconds;beep();}},85);
@@ -50,9 +51,9 @@ const fullGuidance={
 };
 const equipmentText=lowerLegProgram?'Lege ein Beinband bereit und suche dir einen ebenen Platz an einer Wand.':'Lege eine Matte, zwei leichte Hanteln oder zwei gleich gefüllte Wasserflaschen, eine feste Stütze und eine niedrige, rutschfeste Stufe bereit.';
 const equipmentSpoken=lowerLegProgram?'Bevor es losgeht: Du brauchst ein Beinband, Platz für einen Seitenschritt und eine Wand zum leichten Abstützen. Trainiere auf ebenem Boden. Wenn du noch Zeit brauchst, drücke auf Pause.':'Bevor es losgeht: Lege eine Matte bereit. Für das Kreuzheben brauchst du zwei leichte Hanteln oder zwei gleich gefüllte Wasserflaschen. Dazu eine feste Stütze und eine niedrige, rutschfeste Stufe. Wenn dir noch etwas fehlt, drücke auf Pause.';
-function makeFullSteps(pauseSeconds){
+function makeFullSteps(pauseSeconds,keys=plans.Full){
  const steps=[{kind:'equipment',duration:25000,exerciseIndex:0,line:equipmentSpoken}];
- for(const [exerciseIndex,key] of plans.Full.entries()){
+ for(const [exerciseIndex,key] of keys.entries()){
   const ex=exercises[key],guidance=fullGuidance[key];
   steps.push({kind:'setup',duration:25000,exerciseIndex,line:ex.name+'. '+guidance.setup});
   for(let setNumber=1;setNumber<=2;setNumber++){
@@ -62,13 +63,36 @@ function makeFullSteps(pauseSeconds){
     steps.push({kind:'swap',duration:10000,exerciseIndex,setNumber,line:'Seite wechseln. Nimm dir kurz Zeit für die Ausgangsposition.'});
     steps.push({kind:'work',duration:guidance.reps*repLength,exerciseIndex,setNumber,side:2,line:'Zweite Seite. Los.'});
    }
-   if(setNumber<2||exerciseIndex<plans.Full.length-1){
-    const next=setNumber<2?'Gleich folgt Satz zwei.':'Als Nächstes: '+exercises[plans.Full[exerciseIndex+1]].name+'.';
+   if(setNumber<2||exerciseIndex<keys.length-1){
+    const next=setNumber<2?'Gleich folgt Satz zwei.':'Als Nächstes: '+exercises[keys[exerciseIndex+1]].name+'.';
     steps.push({kind:'rest',duration:pauseSeconds*1000,exerciseIndex,setNumber,line:'Satzpause. '+next});
    }
   }
  }
  return steps;
+}
+function guidedMinutes(pauseSeconds,keys=plans.Full){
+ return Math.ceil(makeFullSteps(pauseSeconds,keys).reduce((sum,step)=>sum+step.duration,0)/60000);
+}
+function manualMinutes(keys,pauseSeconds){
+ const upperReps={bridge:12,rdl:8,split:8,step:8};
+ const exerciseTime=keys.reduce((seconds,key)=>{
+  const sides=exercises[key].side?2:1;
+  const reps=upperReps[key]??fullGuidance[key].reps;
+  return seconds+25+2*sides*reps*repLength/1000+(sides===2?20:0);
+ },0);
+ return Math.ceil((25+exerciseTime+(keys.length*2-1)*pauseSeconds)/60);
+}
+function updateDurations(){
+ for(const label of document.querySelectorAll('[data-program-time]')){
+  const keys=programs[label.dataset.programTime].Full;
+  label.textContent=' · ca. '+guidedMinutes(60,keys)+'–'+guidedMinutes(90,keys)+' Min.';
+ }
+ const pauseSeconds=Number(ui.rest.value);
+ for(const label of document.querySelectorAll('[data-plan-time]')){
+  const key=label.dataset.planTime,minutes=key==='Full'?guidedMinutes(pauseSeconds):manualMinutes(plans[key],pauseSeconds);
+  label.textContent=' · ca. '+minutes+' Min.';
+ }
 }
 function releaseWakeLock(){if(wakeLock){void wakeLock.release().catch(()=>{});wakeLock=null;}}
 async function keepScreenAwake(){
@@ -96,7 +120,7 @@ function renderFull(){
  ui.advance.hidden=phase==='playing';ui.advance.disabled=false;ui.advance.textContent=phase==='done'?'Neu starten':'Komplette Einheit starten';
  ui.pause.disabled=phase!=='playing';ui.pause.textContent=hold?'Fortsetzen':'Pause';ui.rest.disabled=phase==='playing';
  ui.fullNote.hidden=false;
- const minutes=Math.ceil(makeFullSteps(Number(ui.rest.value)).reduce((sum,item)=>sum+item.duration,0)/60000);
+ const minutes=guidedMinutes(Number(ui.rest.value));
  ui.fullNote.textContent='Ca. '+minutes+' Minuten. '+(lowerLegProgram?'Du kannst die Schwerpunkte auch einzeln anwählen.':'Der Step-up startet später in der Einheit. Wenn er heute noch nicht passt, kannst du Termin A oder B wählen.');
  for(const key of Object.keys(plans))ui['plan'+key].setAttribute('aria-pressed',String(plan===key));
  ui.motion.setAttribute('aria-pressed',String(motion));ui.motion.textContent=motion?'Demo anhalten':'Demo abspielen';
@@ -158,4 +182,4 @@ function draw(now){const type=plans[plan][index],frames=poses[type];const blend=
  dot(points[2][0],points[2][1],7,'#fcfff0');
  requestAnimationFrame(draw);
 }
-render();requestAnimationFrame(draw);
+updateDurations();render();requestAnimationFrame(draw);
