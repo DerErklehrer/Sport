@@ -3,13 +3,13 @@
 <style>
 :root{color-scheme:dark;--bg:#14231c;--panel:#1d3026;--line:#3a5143;--ink:#f3f5e9;--muted:#b9cbbd;--lime:#d8f78b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(20px,5vw,58px)}h1,h2,p{margin:0}h1{font-size:clamp(2.6rem,7vw,5rem);line-height:1;letter-spacing:-.07em;margin:8px 0 16px}.label{color:var(--lime);font-weight:700;font-size:.81rem;letter-spacing:.13em;text-transform:uppercase}.sub,.muted{color:var(--muted)}nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 15px;cursor:pointer}button[aria-pressed=true],.primary{color:#172319;background:var(--lime);border-color:var(--lime);font-weight:750}button:disabled,select:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid #fff;outline-offset:3px}.stage{display:grid;grid-template-columns:1.28fr 1fr;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}.figure{display:grid;place-items:center;min-height:290px;background:radial-gradient(ellipse at 50% 40%,#355746,#213a2d 72%)}canvas{display:block;width:100%;height:auto}.instructions{padding:clamp(18px,4vw,36px)}h2{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.1;margin:8px 0 14px;letter-spacing:-.035em}.dose{color:var(--lime);font-weight:720;margin-bottom:12px}.phase{margin-top:20px;min-height:3em;font-weight:700}.timer{font-size:2rem;font-variant-numeric:tabular-nums;color:var(--lime)}.settings{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted)}.settings label{display:flex;gap:8px;align-items:center}details{margin-top:25px;border-top:1px solid var(--line);padding-top:15px;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}details p{margin:10px 0}a{color:var(--lime)}[hidden]{display:none!important}@media(max-width:650px){.stage{grid-template-columns:1fr}.figure{min-height:0}.actions button{flex-grow:1}.phase{min-height:2em}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body><main>
-<header><p class="label">Gluteus · Hüfte · hintere Kette</p><h1>Kraft fürs Laufen</h1><p class="sub">Zwei geführte Krafttermine. Wiederholungen in deinem Tempo.</p></header>
-<nav aria-label="Trainingsauswahl"><button id="planA" aria-pressed="true">Termin A</button><button id="planB" aria-pressed="false">Termin B</button><button id="planC" aria-pressed="false">Step-up einzeln</button></nav>
-<section class="stage" aria-label="Übung und Anleitung"><div class="figure"><canvas id="demo" width="640" height="420" aria-hidden="true"></canvas></div><div class="instructions"><p class="label" id="position"></p><h2 id="exercise"></h2><p class="dose" id="dose"></p><p id="cue"></p><p id="phase" class="phase" aria-live="polite"></p><p id="timer" class="timer" aria-label="Verbleibende Pause" hidden></p></div></section>
+<header><p class="label">Gluteus · Hüfte · hintere Kette</p><h1>Kraft fürs Laufen</h1><p class="sub">Komplette Einheit mit gesprochenem Takt oder einzelne Krafttermine im eigenen Tempo.</p></header>
+<nav aria-label="Trainingsauswahl"><button id="planFull" aria-pressed="false">Komplette Einheit</button><button id="planA" aria-pressed="true">Termin A</button><button id="planB" aria-pressed="false">Termin B</button><button id="planC" aria-pressed="false">Step-up einzeln</button></nav>
+<section class="stage" aria-label="Übung und Anleitung"><div class="figure"><canvas id="demo" width="640" height="420" aria-hidden="true"></canvas></div><div class="instructions"><p class="label" id="position"></p><h2 id="exercise"></h2><p class="dose" id="dose"></p><p id="cue"></p><p id="phase" class="phase" aria-live="polite"></p><p id="timer" class="timer" aria-label="Zeit oder Wiederholungsstand" hidden></p></div></section>
 <div class="actions"><button class="primary" id="advance">Training starten</button><button id="pause" disabled>Pause</button><button id="reset">Zurücksetzen</button><button id="motion" aria-pressed="true">Demo läuft</button></div>
 <div class="settings"><label><input id="sound" type="checkbox" checked> Ansagen und Countdown</label><label>Satzpause <select id="rest"><option value="60">60 Sekunden</option><option value="75">75 Sekunden</option><option value="90">90 Sekunden</option></select></label></div>
-<p class="muted" id="audioNote" hidden>Dein Browser bietet keine Sprachausgabe. Die Übungshinweise bleiben eingeblendet.</p>
-<details><summary>Trainingshinweise</summary><p>Vor dem Start kurz aufwärmen. Lass etwa drei saubere Wiederholungen in Reserve. Beende die Übung, wenn die Beschwerden zunehmen oder du ausweichst.</p><p>Beim Split Squat und Step-up führst du beide Seiten durch. Der Seitenwechsel wird angesagt. Nach dem Satz startet deine Pause, wenn du „Satz fertig“ auswählst.</p></details>
+<p class="muted" id="fullNote" hidden></p><p class="muted" id="audioNote" hidden>Dein Browser bietet keine Sprachausgabe. Die Übungshinweise bleiben eingeblendet.</p>
+<details><summary>Trainingshinweise</summary><p>Vor dem Start kurz aufwärmen. Lass etwa drei saubere Wiederholungen in Reserve. Beende die Übung, wenn die Beschwerden zunehmen oder du ausweichst.</p><p>Beim Split Squat und Step-up führst du beide Seiten durch. Der Seitenwechsel wird angesagt. In Termin A und B startet deine Pause mit „Satz fertig“. In der kompletten Einheit laufen Sätze, Seitenwechsel und Pausen nach dem Start automatisch. Mit „Pause“ kannst du dir jederzeit mehr Zeit nehmen.</p></details>
 </main><script>
 'use strict';
 const exercises={
@@ -18,10 +18,11 @@ const exercises={
  split:{name:'Gestützter Split Squat',dose:'2 × 6–8 je Seite',reps:'sechs bis acht',side:true,cue:'Im Schrittstand festhalten. Langsam absenken und dich über das vordere Bein aufrichten.',short:'Der ganze vordere Fuß bleibt am Boden.'},
  step:{name:'Niedriger Step-up',dose:'2 × 6–8 je Seite',reps:'sechs bis acht',side:true,cue:'Ganzen Fuß auf die niedrige Stufe setzen. Über das obere Bein aufrichten und langsam absteigen.',short:'Drück dich möglichst wenig mit dem unteren Bein ab.'}
 };
-const plans={A:['bridge','rdl'],B:['bridge','split'],C:['step']};
-const ui=Object.fromEntries(['planA','planB','planC','exercise','position','dose','cue','phase','timer','advance','pause','reset','motion','sound','rest','audioNote','demo'].map(id=>[id,document.getElementById(id)]));
+const plans={A:['bridge','rdl'],B:['bridge','split'],C:['step'],Full:['bridge','rdl','split','step']};
+const ui=Object.fromEntries(['planA','planB','planC','planFull','fullNote','exercise','position','dose','cue','phase','timer','advance','pause','reset','motion','sound','rest','audioNote','demo'].map(id=>[id,document.getElementById(id)]));
 const speech=window.speechSynthesis;
 let audio=null,plan='A',index=0,set=1,side=1,phase='ready',hold=false,end=0,remaining=0,lastBeep=4;
+let fullSteps=[],fullIndex=0,fullEnd=0,fullRemaining=0,fullRep=-1,fullTone=4,wakeLock=null;
 let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const current=()=>exercises[plans[plan][index]];
 ui.audioNote.hidden=Boolean(speech&&window.SpeechSynthesisUtterance);
@@ -29,19 +30,102 @@ function enableAudio(){if(!ui.sound.checked)return;const Audio=window.AudioConte
 function speak(line){if(!ui.sound.checked||!speech||!window.SpeechSynthesisUtterance)return;speech.cancel();const utterance=new SpeechSynthesisUtterance(line);utterance.lang='de-DE';utterance.rate=.92;const voices=speech.getVoices();const german=voices.find(voice=>voice.lang==='de-DE')||voices.find(voice=>voice.lang.startsWith('de'));if(german)utterance.voice=german;speech.speak(utterance);}
 function beep(){if(!ui.sound.checked||!audio||audio.state!=='running')return;const tone=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;tone.frequency.value=780;gain.gain.setValueAtTime(.13,now);gain.gain.exponentialRampToValueAtTime(.001,now+.14);tone.connect(gain);gain.connect(audio.destination);tone.start();tone.stop(now+.16);}
 function announce(first){const exercise=current();const sideLine=exercise.side?(side===1?' Erste Seite.':' Zweite Seite.'):'';speak((first?exercise.name+'. ':'')+'Satz '+set+'.'+sideLine+' '+exercise.reps+' Wiederholungen. '+(first?exercise.cue+' ':'')+exercise.short);}
-function render(){const ex=current(),sideLine=ex.side?' · Seite '+side:'';ui.exercise.textContent=ex.name;ui.position.textContent='Übung '+(index+1)+' von '+plans[plan].length;ui.dose.textContent=ex.dose;ui.cue.textContent=ex.cue;ui.phase.textContent=hold?'Pausiert':({ready:'',work:'Satz '+set+' von 2'+sideLine,rest:'Satzpause',done:'Training abgeschlossen'})[phase];ui.advance.textContent=({ready:'Training starten',work:ex.side&&side===1?'Seite wechseln':'Satz fertig',rest:'Pause überspringen',done:'Neu starten'})[phase];ui.pause.textContent=hold?'Fortsetzen':'Pause';ui.pause.disabled=phase!=='work'&&phase!=='rest';ui.advance.disabled=hold;ui.timer.hidden=phase!=='rest';ui.rest.disabled=phase==='rest';for(const key of Object.keys(plans))ui['plan'+key].setAttribute('aria-pressed',String(plan===key));ui.motion.setAttribute('aria-pressed',String(motion));ui.motion.textContent=motion?'Demo anhalten':'Demo abspielen';}
-function reset(){speech?.cancel();index=0;set=1;side=1;hold=false;phase='ready';render();}
+function render(){if(plan==='Full'){renderFull();return;}ui.advance.hidden=false;ui.fullNote.hidden=true;const ex=current(),sideLine=ex.side?' · Seite '+side:'';ui.exercise.textContent=ex.name;ui.position.textContent='Übung '+(index+1)+' von '+plans[plan].length;ui.dose.textContent=ex.dose;ui.cue.textContent=ex.cue;ui.phase.textContent=hold?'Pausiert':({ready:'',work:'Satz '+set+' von 2'+sideLine,rest:'Satzpause',done:'Training abgeschlossen'})[phase];ui.advance.textContent=({ready:'Training starten',work:ex.side&&side===1?'Seite wechseln':'Satz fertig',rest:'Pause überspringen',done:'Neu starten'})[phase];ui.pause.textContent=hold?'Fortsetzen':'Pause';ui.pause.disabled=phase!=='work'&&phase!=='rest';ui.advance.disabled=hold;ui.timer.hidden=phase!=='rest';ui.rest.disabled=phase==='rest';for(const key of Object.keys(plans))ui['plan'+key].setAttribute('aria-pressed',String(plan===key));ui.motion.setAttribute('aria-pressed',String(motion));ui.motion.textContent=motion?'Demo anhalten':'Demo abspielen';}
+function reset(){speech?.cancel();releaseWakeLock();fullSteps=[];fullIndex=0;index=0;set=1;side=1;hold=false;phase='ready';render();}
 function startSet(first){phase='work';side=1;announce(first);render();}
 function nextSet(){if(set===1){set=2;startSet(false);}else if(index+1<plans[plan].length){index++;set=1;startSet(true);}else{phase='done';speak('Training abgeschlossen.');render();}}
 function startRest(){phase='rest';remaining=Number(ui.rest.value)*1000;end=Date.now()+remaining;lastBeep=4;ui.timer.textContent=String(remaining/1000);speak('Satzpause. Die nächsten drei Töne kündigen das Ende der Pause an.');render();}
-ui.advance.addEventListener('click',()=>{enableAudio();switch(phase){case 'ready':startSet(true);break;case 'work':if(current().side&&side===1){side=2;announce(false);render();}else if(set===2&&index+1===plans[plan].length){nextSet();}else{startRest();}break;case 'rest':nextSet();break;case 'done':reset();startSet(true);break;}});
-ui.pause.addEventListener('click',()=>{enableAudio();hold=!hold;if(hold){if(phase==='rest')remaining=Math.max(0,end-Date.now());speech?.cancel();}else if(phase==='rest'){end=Date.now()+remaining;}else{announce(false);}render();});
+ui.advance.addEventListener('click',()=>{enableAudio();if(plan==='Full'){startFull();return;}switch(phase){case 'ready':startSet(true);break;case 'work':if(current().side&&side===1){side=2;announce(false);render();}else if(set===2&&index+1===plans[plan].length){nextSet();}else{startRest();}break;case 'rest':nextSet();break;case 'done':reset();startSet(true);break;}});
+ui.pause.addEventListener('click',()=>{enableAudio();if(plan==='Full'){toggleFullPause();return;}hold=!hold;if(hold){if(phase==='rest')remaining=Math.max(0,end-Date.now());speech?.cancel();}else if(phase==='rest'){end=Date.now()+remaining;}else{announce(false);}render();});
 ui.reset.addEventListener('click',reset);
 ui.sound.addEventListener('change',()=>{if(ui.sound.checked)enableAudio();else speech?.cancel();});
+ui.rest.addEventListener('change',()=>{if(plan==='Full'&&phase==='ready')renderFull();});
 ui.motion.addEventListener('click',()=>{motion=!motion;render();});
 for(const key of Object.keys(plans))ui['plan'+key].addEventListener('click',()=>{plan=key;reset();});
-setInterval(()=>{if(phase!=='rest'||hold)return;const seconds=Math.ceil((end-Date.now())/1000);if(seconds<=0){nextSet();return;}ui.timer.textContent=String(seconds);if(seconds<=3&&seconds<lastBeep){lastBeep=seconds;beep();}},85);
+setInterval(()=>{if(plan==='Full'){tickFull();return;}if(phase!=='rest'||hold)return;const seconds=Math.ceil((end-Date.now())/1000);if(seconds<=0){nextSet();return;}ui.timer.textContent=String(seconds);if(seconds<=3&&seconds<lastBeep){lastBeep=seconds;beep();}},85);
 const ctx=ui.demo.getContext('2d');
+const repLength=6000;
+const repWords=['eins','zwei','drei','vier','fünf','sechs','sieben','acht'];
+const fullGuidance={
+ bridge:{reps:8,setup:'Leg dich auf den Rücken. Stell beide Füße etwa hüftbreit auf. Die Knie sind gebeugt, die Arme liegen neben dir. Heb dann das Becken ruhig an, halte kurz oben und senke es langsam.',start:'Becken anheben.',turn:'Langsam absenken.'},
+ rdl:{reps:6,setup:'Steh etwa hüftbreit und nimm leichtes Gewicht. Lass die Knie leicht gebeugt. Schieb die Hüfte langsam nach hinten. Das Gewicht bleibt dicht an den Beinen. Richte dich dann aus der Hüfte wieder auf.',start:'Hüfte zurück.',turn:'Wieder aufrichten.'},
+ split:{reps:6,setup:'Stell dich mit einem Fuß vorn und einem Fuß hinten in den Schrittstand. Stell die Füße mit etwas seitlichem Abstand auf. Halte dich fest. Der vordere Fuß bleibt ganz am Boden. Senke dich langsam ab und drück dich über das vordere Bein hoch.',start:'Langsam absenken.',turn:'Über das vordere Bein hoch.'},
+ step:{reps:6,setup:'Stell dich vor eine niedrige, stabile Stufe. Setz den ganzen Fuß auf die Stufe und halte dich bei Bedarf fest. Richte dich über das obere Bein auf. Halte oben kurz. Steig langsam wieder ab.',start:'Kontrolliert aufsteigen.',turn:'Langsam absteigen.'}
+};
+function makeFullSteps(pauseSeconds){
+ const steps=[];
+ for(const [exerciseIndex,key] of plans.Full.entries()){
+  const ex=exercises[key],guidance=fullGuidance[key];
+  steps.push({kind:'setup',duration:25000,exerciseIndex,line:ex.name+'. '+guidance.setup});
+  for(let setNumber=1;setNumber<=2;setNumber++){
+   const firstSide=ex.side?' Erste Seite.':'';
+   steps.push({kind:'work',duration:guidance.reps*repLength,exerciseIndex,setNumber,side:1,line:'Satz '+setNumber+'.'+firstSide+' Los.'});
+   if(ex.side){
+    steps.push({kind:'swap',duration:10000,exerciseIndex,setNumber,line:'Seite wechseln. Nimm dir kurz Zeit für die Ausgangsposition.'});
+    steps.push({kind:'work',duration:guidance.reps*repLength,exerciseIndex,setNumber,side:2,line:'Zweite Seite. Los.'});
+   }
+   if(setNumber<2||exerciseIndex<plans.Full.length-1){
+    const next=setNumber<2?'Gleich folgt Satz zwei.':'Als Nächstes: '+exercises[plans.Full[exerciseIndex+1]].name+'.';
+    steps.push({kind:'rest',duration:pauseSeconds*1000,exerciseIndex,setNumber,line:'Satzpause. '+next});
+   }
+  }
+ }
+ return steps;
+}
+function releaseWakeLock(){if(wakeLock){void wakeLock.release().catch(()=>{});wakeLock=null;}}
+async function keepScreenAwake(){
+ if(!navigator.wakeLock)return;
+ try{const lock=await navigator.wakeLock.request('screen');if(plan==='Full'&&phase==='playing'&&!hold){wakeLock=lock;}else{await lock.release();}}catch{}
+}
+function startFull(){
+ fullSteps=makeFullSteps(Number(ui.rest.value));fullIndex=0;phase='playing';hold=false;void keepScreenAwake();beginFullStep();
+}
+function beginFullStep(){
+ const step=fullSteps[fullIndex];
+ if(!step){phase='done';releaseWakeLock();speak('Die komplette Einheit ist geschafft.');renderFull();return;}
+ index=step.exerciseIndex;fullEnd=performance.now()+step.duration;fullRemaining=step.duration;fullRep=-1;fullTone=4;speak(step.line);renderFull();
+}
+function renderFull(){
+ const ex=current(),cfg=fullGuidance[plans.Full[index]],step=fullSteps[fullIndex];
+ ui.position.textContent='Komplette Einheit · Übung '+(index+1)+' von '+plans.Full.length;
+ ui.exercise.textContent=ex.name;ui.dose.textContent='2 × '+cfg.reps+(ex.side?' je Seite':'')+' · 6 Sekunden pro Wiederholung';
+ ui.cue.textContent=step?.kind==='setup'?cfg.setup:ex.cue;
+ const sideLabel=ex.side&&step?.side?' · Seite '+step.side:'';
+ ui.phase.textContent=hold?'Pausiert':phase==='done'?'Einheit abgeschlossen':({setup:'Ausgangsposition einnehmen',work:'Satz '+step?.setNumber+' von 2'+sideLabel,swap:'Seite wechseln',rest:'Satzpause'})[step?.kind]||'Bereit';
+ ui.timer.hidden=phase!=='playing';if(!ui.timer.hidden)ui.timer.textContent=String(Math.ceil(fullRemaining/1000));
+ ui.advance.hidden=phase==='playing';ui.advance.disabled=false;ui.advance.textContent=phase==='done'?'Neu starten':'Komplette Einheit starten';
+ ui.pause.disabled=phase!=='playing';ui.pause.textContent=hold?'Fortsetzen':'Pause';ui.rest.disabled=phase==='playing';
+ ui.fullNote.hidden=false;
+ const minutes=Math.ceil(makeFullSteps(Number(ui.rest.value)).reduce((sum,item)=>sum+item.duration,0)/60000);
+ ui.fullNote.textContent='Ca. '+minutes+' Minuten. Der Step-up startet später in der Einheit. Wenn er heute noch nicht passt, kannst du Termin A oder B wählen.';
+ for(const key of Object.keys(plans))ui['plan'+key].setAttribute('aria-pressed',String(plan===key));
+ ui.motion.setAttribute('aria-pressed',String(motion));ui.motion.textContent=motion?'Demo anhalten':'Demo abspielen';
+}
+function toggleFullPause(){
+ hold=!hold;
+ if(hold){fullRemaining=Math.max(0,fullEnd-performance.now());speech?.cancel();releaseWakeLock();}
+ else{fullEnd=performance.now()+fullRemaining;void keepScreenAwake();}
+ renderFull();
+}
+function tickFull(){
+ if(phase!=='playing'||hold)return;
+ const step=fullSteps[fullIndex],left=fullEnd-performance.now();
+ if(left<=0){fullIndex++;beginFullStep();return;}
+ const seconds=Math.ceil(left/1000);
+ if(step.kind==='rest'&&seconds<=3&&seconds<fullTone){fullTone=seconds;beep();}
+ if(step.kind==='work'){
+  const elapsed=step.duration-left,rep=Math.floor(elapsed/repLength),offset=elapsed%repLength;
+  ui.timer.textContent=(rep+1)+' / '+fullGuidance[plans.Full[index]].reps;
+  if(offset>=(rep===0?2400:100)&&rep!==fullRep){fullRep=rep;const cfg=fullGuidance[plans.Full[index]];speak(repWords[rep]+'. '+(rep===0?cfg.start:rep===2?cfg.turn:''));}
+ }else{ui.timer.textContent=String(seconds);}
+}
+function fullPose(now){
+ const step=fullSteps[fullIndex];if(step?.kind!=='work')return 0;
+ const elapsed=Math.max(0,step.duration-(hold?fullRemaining:fullEnd-now));
+ const offset=elapsed%repLength,lead=['bridge','step'].includes(plans.Full[index])?2000:3000;
+ const target=offset<lead?offset/lead:offset<lead+1000?1:1-(offset-lead-1000)/(repLength-lead-1000);
+ return (1-Math.cos(Math.PI*target))/2;
+}
 // Pose points: head, shoulder, hip, near knee/ankle/toe, far knee/ankle/toe, near elbow/hand, far elbow/hand.
 const poses={
  bridge:[[[157,319],[196,306],[321,315],[377,247],[406,327],[438,327],[388,258],[419,327],[447,327],[246,325],[279,329],[232,322],[263,322]],[[157,319],[196,306],[320,245],[380,237],[406,327],[438,327],[390,245],[419,327],[447,327],[244,325],[279,329],[232,322],[263,322]]],
@@ -51,7 +135,7 @@ const poses={
 };
 function segment(points,indices,weight,color){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();indices.forEach((index,i)=>{const [x,y]=points[index];if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
 function dot(x,y,r,color){ctx.beginPath();ctx.fillStyle=color;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
-function draw(now){const type=plans[plan][index],frames=poses[type];const blend=motion&&!hold?(1-Math.cos(now/860))/2:0;
+function draw(now){const type=plans[plan][index],frames=poses[type];const blend=motion?(plan==='Full'?fullPose(now):hold?0:(1-Math.cos(now/860))/2):0;
  const points=frames[0].map(([x,y],i)=>[x+(frames[1][i][0]-x)*blend,y+(frames[1][i][1]-y)*blend]);
  ctx.clearRect(0,0,640,420);
  ctx.strokeStyle='#668574';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100,343);ctx.lineTo(540,343);ctx.stroke();
