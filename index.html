@@ -52,8 +52,10 @@ const fullGuidance={
  split:{reps:6,setup:'Stell dich mit einem Fuß vorn und einem Fuß hinten in den Schrittstand. Stell die Füße mit etwas seitlichem Abstand auf. Halte dich fest. Der vordere Fuß bleibt ganz am Boden. Senke dich langsam ab und drück dich über das vordere Bein hoch.',start:'Langsam absenken.',turn:'Über das vordere Bein hoch.'},
  step:{reps:6,setup:'Stell dich vor eine niedrige, stabile Stufe. Setz den ganzen Fuß auf die Stufe und halte dich bei Bedarf fest. Richte dich über das obere Bein auf. Halte oben kurz. Steig langsam wieder ab.',start:'Kontrolliert aufsteigen.',turn:'Langsam absteigen.'}
 };
+const equipmentText='Lege eine Matte, zwei leichte Hanteln oder zwei gleich gefüllte Wasserflaschen, eine feste Stütze und eine niedrige, rutschfeste Stufe bereit.';
+const equipmentSpoken='Bevor es losgeht: Lege eine Matte bereit. Für das Kreuzheben brauchst du zwei leichte Hanteln oder zwei gleich gefüllte Wasserflaschen. Dazu eine feste Stütze und eine niedrige, rutschfeste Stufe. Wenn dir noch etwas fehlt, drücke auf Pause.';
 function makeFullSteps(pauseSeconds){
- const steps=[];
+ const steps=[{kind:'equipment',duration:25000,exerciseIndex:0,line:equipmentSpoken}];
  for(const [exerciseIndex,key] of plans.Full.entries()){
   const ex=exercises[key],guidance=fullGuidance[key];
   steps.push({kind:'setup',duration:25000,exerciseIndex,line:ex.name+'. '+guidance.setup});
@@ -87,11 +89,13 @@ function beginFullStep(){
 }
 function renderFull(){
  const ex=current(),cfg=fullGuidance[plans.Full[index]],step=fullSteps[fullIndex];
- ui.position.textContent='Komplette Einheit · Übung '+(index+1)+' von '+plans.Full.length;
- ui.exercise.textContent=ex.name;ui.dose.textContent='2 × '+cfg.reps+(ex.side?' je Seite':'')+' · 6 Sekunden pro Wiederholung';
- ui.cue.textContent=step?.kind==='setup'?cfg.setup:ex.cue;
+ const preparing=phase==='ready'||step?.kind==='equipment';
+ ui.position.textContent=preparing?'Komplette Einheit · Vorbereitung':'Komplette Einheit · Übung '+(index+1)+' von '+plans.Full.length;
+ ui.exercise.textContent=preparing?'Das brauchst du':ex.name;
+ ui.dose.textContent=preparing?'':('2 × '+cfg.reps+(ex.side?' je Seite':'')+' · 6 Sekunden pro Wiederholung');
+ ui.cue.textContent=phase==='ready'||step?.kind==='equipment'?equipmentText:step?.kind==='setup'?cfg.setup:ex.cue;
  const sideLabel=ex.side&&step?.side?' · Seite '+step.side:'';
- ui.phase.textContent=hold?'Pausiert':phase==='done'?'Einheit abgeschlossen':({setup:'Ausgangsposition einnehmen',work:'Satz '+step?.setNumber+' von 2'+sideLabel,swap:'Seite wechseln',rest:'Satzpause'})[step?.kind]||'Bereit';
+ ui.phase.textContent=hold?'Pausiert':phase==='done'?'Einheit abgeschlossen':({equipment:'Material bereitlegen',setup:'Ausgangsposition einnehmen',work:'Satz '+step?.setNumber+' von 2'+sideLabel,swap:'Seite wechseln',rest:'Satzpause'})[step?.kind]||'Bereit';
  ui.timer.hidden=phase!=='playing';if(!ui.timer.hidden)ui.timer.textContent=String(Math.ceil(fullRemaining/1000));
  ui.advance.hidden=phase==='playing';ui.advance.disabled=false;ui.advance.textContent=phase==='done'?'Neu starten':'Komplette Einheit starten';
  ui.pause.disabled=phase!=='playing';ui.pause.textContent=hold?'Fortsetzen':'Pause';ui.rest.disabled=phase==='playing';
