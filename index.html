@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14231c"><title>Kraft fürs Laufen</title>
+<style>
+:root{color-scheme:dark;--bg:#14231c;--panel:#1d3026;--line:#3a5143;--ink:#f3f5e9;--muted:#b9cbbd;--lime:#d8f78b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(20px,5vw,58px)}h1,h2,p{margin:0}h1{font-size:clamp(2.6rem,7vw,5rem);line-height:1;letter-spacing:-.07em;margin:8px 0 16px}.label{color:var(--lime);font-weight:700;font-size:.81rem;letter-spacing:.13em;text-transform:uppercase}.sub,.muted{color:var(--muted)}nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 15px;cursor:pointer}button[aria-pressed=true],.primary{color:#172319;background:var(--lime);border-color:var(--lime);font-weight:750}button:disabled,select:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid #fff;outline-offset:3px}.stage{display:grid;grid-template-columns:1.28fr 1fr;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}.figure{display:grid;place-items:center;min-height:290px;background:radial-gradient(ellipse at 50% 40%,#355746,#213a2d 72%)}canvas{display:block;width:100%;height:auto}.instructions{padding:clamp(18px,4vw,36px)}h2{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.1;margin:8px 0 14px;letter-spacing:-.035em}.dose{color:var(--lime);font-weight:720;margin-bottom:12px}.phase{margin-top:20px;min-height:3em;font-weight:700}.timer{font-size:2rem;font-variant-numeric:tabular-nums;color:var(--lime)}.settings{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted)}.settings label{display:flex;gap:8px;align-items:center}details{margin-top:25px;border-top:1px solid var(--line);padding-top:15px;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}details p{margin:10px 0}a{color:var(--lime)}[hidden]{display:none!important}@media(max-width:650px){.stage{grid-template-columns:1fr}.figure{min-height:0}.actions button{flex-grow:1}.phase{min-height:2em}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body><main>
+<header><p class="label">Gluteus · Hüfte · hintere Kette</p><h1>Kraft fürs Laufen</h1><p class="sub">Zwei geführte Krafttermine. Wiederholungen in deinem Tempo.</p></header>
+<nav aria-label="Trainingsauswahl"><button id="planA" aria-pressed="true">Termin A</button><button id="planB" aria-pressed="false">Termin B</button><button id="planC" aria-pressed="false">Step-up einzeln</button></nav>
+<section class="stage" aria-label="Übung und Anleitung"><div class="figure"><canvas id="demo" width="640" height="420" aria-hidden="true"></canvas></div><div class="instructions"><p class="label" id="position"></p><h2 id="exercise"></h2><p class="dose" id="dose"></p><p id="cue"></p><p id="phase" class="phase" aria-live="polite"></p><p id="timer" class="timer" aria-label="Verbleibende Pause" hidden></p></div></section>
+<div class="actions"><button class="primary" id="advance">Training starten</button><button id="pause" disabled>Pause</button><button id="reset">Zurücksetzen</button><button id="motion" aria-pressed="true">Demo läuft</button></div>
+<div class="settings"><label><input id="sound" type="checkbox" checked> Ansagen und Countdown</label><label>Satzpause <select id="rest"><option value="60">60 Sekunden</option><option value="75">75 Sekunden</option><option value="90">90 Sekunden</option></select></label></div>
+<p class="muted" id="audioNote" hidden>Dein Browser bietet keine Sprachausgabe. Die Übungshinweise bleiben eingeblendet.</p>
+<details><summary>Trainingshinweise</summary><p>Vor dem Start kurz aufwärmen. Lass etwa drei saubere Wiederholungen in Reserve. Beende die Übung, wenn die Beschwerden zunehmen oder du ausweichst.</p><p>Beim Split Squat und Step-up führst du beide Seiten durch. Der Seitenwechsel wird angesagt. Nach dem Satz startet deine Pause, wenn du „Satz fertig“ auswählst.</p></details>
+</main><script>
+'use strict';
+const exercises={
+ bridge:{name:'Glute Bridge',dose:'2 × 8–12',reps:'acht bis zwölf',cue:'Füße aufstellen. Becken langsam anheben, oben kurz halten und kontrolliert absenken.',short:'Rippen ruhig lassen.'},
+ rdl:{name:'Rumänisches Kreuzheben',dose:'2 × 6–8',reps:'sechs bis acht',cue:'Knie leicht beugen. Hüfte nach hinten führen. Das Gewicht bleibt nah an den Beinen.',short:'Aus der Hüfte wieder aufrichten.'},
+ split:{name:'Gestützter Split Squat',dose:'2 × 6–8 je Seite',reps:'sechs bis acht',side:true,cue:'Im Schrittstand festhalten. Langsam absenken und dich über das vordere Bein aufrichten.',short:'Der ganze vordere Fuß bleibt am Boden.'},
+ step:{name:'Niedriger Step-up',dose:'2 × 6–8 je Seite',reps:'sechs bis acht',side:true,cue:'Ganzen Fuß auf die niedrige Stufe setzen. Über das obere Bein aufrichten und langsam absteigen.',short:'Drück dich möglichst wenig mit dem unteren Bein ab.'}
+};
+const plans={A:['bridge','rdl'],B:['bridge','split'],C:['step']};
+const ui=Object.fromEntries(['planA','planB','planC','exercise','position','dose','cue','phase','timer','advance','pause','reset','motion','sound','rest','audioNote','demo'].map(id=>[id,document.getElementById(id)]));
+const speech=window.speechSynthesis;
+let audio=null,plan='A',index=0,set=1,side=1,phase='ready',hold=false,end=0,remaining=0,lastBeep=4;
+let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const current=()=>exercises[plans[plan][index]];
+ui.audioNote.hidden=Boolean(speech&&window.SpeechSynthesisUtterance);
+function enableAudio(){if(!ui.sound.checked)return;const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audio??=new Audio();audio.resume().catch(()=>{});}}
+function speak(line){if(!ui.sound.checked||!speech||!window.SpeechSynthesisUtterance)return;speech.cancel();const utterance=new SpeechSynthesisUtterance(line);utterance.lang='de-DE';utterance.rate=.92;const voices=speech.getVoices();const german=voices.find(voice=>voice.lang==='de-DE')||voices.find(voice=>voice.lang.startsWith('de'));if(german)utterance.voice=german;speech.speak(utterance);}
+function beep(){if(!ui.sound.checked||!audio||audio.state!=='running')return;const tone=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;tone.frequency.value=780;gain.gain.setValueAtTime(.13,now);gain.gain.exponentialRampToValueAtTime(.001,now+.14);tone.connect(gain);gain.connect(audio.destination);tone.start();tone.stop(now+.16);}
+function announce(first){const exercise=current();const sideLine=exercise.side?(side===1?' Erste Seite.':' Zweite Seite.'):'';speak((first?exercise.name+'. ':'')+'Satz '+set+'.'+sideLine+' '+exercise.reps+' Wiederholungen. '+(first?exercise.cue+' ':'')+exercise.short);}
+function render(){const ex=current(),sideLine=ex.side?' · Seite '+side:'';ui.exercise.textContent=ex.name;ui.position.textContent='Übung '+(index+1)+' von '+plans[plan].length;ui.dose.textContent=ex.dose;ui.cue.textContent=ex.cue;ui.phase.textContent=hold?'Pausiert':({ready:'',work:'Satz '+set+' von 2'+sideLine,rest:'Satzpause',done:'Training abgeschlossen'})[phase];ui.advance.textContent=({ready:'Training starten',work:ex.side&&side===1?'Seite wechseln':'Satz fertig',rest:'Pause überspringen',done:'Neu starten'})[phase];ui.pause.textContent=hold?'Fortsetzen':'Pause';ui.pause.disabled=phase!=='work'&&phase!=='rest';ui.advance.disabled=hold;ui.timer.hidden=phase!=='rest';ui.rest.disabled=phase==='rest';for(const key of Object.keys(plans))ui['plan'+key].setAttribute('aria-pressed',String(plan===key));ui.motion.setAttribute('aria-pressed',String(motion));ui.motion.textContent=motion?'Demo anhalten':'Demo abspielen';}
+function reset(){speech?.cancel();index=0;set=1;side=1;hold=false;phase='ready';render();}
+function startSet(first){phase='work';side=1;announce(first);render();}
+function nextSet(){if(set===1){set=2;startSet(false);}else if(index+1<plans[plan].length){index++;set=1;startSet(true);}else{phase='done';speak('Training abgeschlossen.');render();}}
+function startRest(){phase='rest';remaining=Number(ui.rest.value)*1000;end=Date.now()+remaining;lastBeep=4;ui.timer.textContent=String(remaining/1000);speak('Satzpause. Die nächsten drei Töne kündigen das Ende der Pause an.');render();}
+ui.advance.addEventListener('click',()=>{enableAudio();switch(phase){case 'ready':startSet(true);break;case 'work':if(current().side&&side===1){side=2;announce(false);render();}else if(set===2&&index+1===plans[plan].length){nextSet();}else{startRest();}break;case 'rest':nextSet();break;case 'done':reset();startSet(true);break;}});
+ui.pause.addEventListener('click',()=>{enableAudio();hold=!hold;if(hold){if(phase==='rest')remaining=Math.max(0,end-Date.now());speech?.cancel();}else if(phase==='rest'){end=Date.now()+remaining;}else{announce(false);}render();});
+ui.reset.addEventListener('click',reset);
+ui.sound.addEventListener('change',()=>{if(ui.sound.checked)enableAudio();else speech?.cancel();});
+ui.motion.addEventListener('click',()=>{motion=!motion;render();});
+for(const key of Object.keys(plans))ui['plan'+key].addEventListener('click',()=>{plan=key;reset();});
+setInterval(()=>{if(phase!=='rest'||hold)return;const seconds=Math.ceil((end-Date.now())/1000);if(seconds<=0){nextSet();return;}ui.timer.textContent=String(seconds);if(seconds<=3&&seconds<lastBeep){lastBeep=seconds;beep();}},85);
+const ctx=ui.demo.getContext('2d');
+// Pose points: head, shoulder, hip, near knee/ankle/toe, far knee/ankle/toe, near elbow/hand, far elbow/hand.
+const poses={
+ bridge:[[[157,319],[196,306],[321,315],[377,247],[406,327],[438,327],[388,258],[419,327],[447,327],[246,325],[279,329],[232,322],[263,322]],[[157,319],[196,306],[320,245],[380,237],[406,327],[438,327],[390,245],[419,327],[447,327],[244,325],[279,329],[232,322],[263,322]]],
+ rdl:[[[312,95],[304,137],[306,236],[315,282],[305,335],[340,335],[298,280],[291,334],[322,334],[310,186],[315,231],[296,184],[301,230]],[[408,191],[375,191],[279,232],[310,278],[305,335],[340,335],[293,279],[291,334],[322,334],[360,244],[343,291],[344,238],[329,283]]],
+ split:[[[303,100],[304,142],[297,228],[357,268],[383,335],[418,335],[241,274],[217,313],[246,335],[353,157],[426,172],[328,184],[326,220]],[[315,150],[310,193],[300,268],[374,270],[383,335],[418,335],[255,317],[217,313],[246,335],[362,184],[426,172],[334,228],[323,260]]],
+ step:[[[265,103],[267,147],[275,235],[352,222],[376,273],[411,273],[263,285],[252,335],[283,335],[293,189],[326,204],[249,188],[234,223]],[[391,47],[383,88],[382,166],[385,222],[376,273],[411,273],[417,192],[405,265],[430,265],[410,120],[439,136],[354,123],[341,151]]]
+};
+function segment(points,indices,weight,color){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();indices.forEach((index,i)=>{const [x,y]=points[index];if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
+function dot(x,y,r,color){ctx.beginPath();ctx.fillStyle=color;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function draw(now){const type=plans[plan][index],frames=poses[type];const blend=motion&&!hold?(1-Math.cos(now/860))/2:0;
+ const points=frames[0].map(([x,y],i)=>[x+(frames[1][i][0]-x)*blend,y+(frames[1][i][1]-y)*blend]);
+ ctx.clearRect(0,0,640,420);
+ ctx.strokeStyle='#668574';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100,343);ctx.lineTo(540,343);ctx.stroke();
+ ctx.fillStyle='#192e23';ctx.beginPath();ctx.ellipse(323,345,210,13,0,0,Math.PI*2);ctx.fill();
+ if(type==='bridge'){ctx.fillStyle='#638571';ctx.fillRect(125,336,365,7);}
+ if(type==='split'){ctx.fillStyle='#809c88';ctx.fillRect(433,172,7,164);ctx.fillRect(419,169,41,7);ctx.fillRect(418,335,35,6);}
+ if(type==='step'){ctx.fillStyle='#577d66';ctx.fillRect(341,283,117,57);ctx.fillStyle='#85a990';ctx.fillRect(334,280,130,6);}
+ segment(points,[2,6,7,8],16,'#7ba292');segment(points,[1,11,12],13,'#83aa99');
+ segment(points,[1,2],40,'#d8f78b');segment(points,[2,3],26,'#dce7dc');segment(points,[3,4],19,'#dce7dc');segment(points,[4,5],13,'#f2f4e4');
+ segment(points,[1,9,10],15,'#ebc4a4');
+ if(type==='rdl'){for(const hand of [10,12]){const [x,y]=points[hand];ctx.fillStyle='#25302c';ctx.fillRect(x-14,y-6,30,17);dot(x-11,y+2,9,'#788d83');dot(x+14,y+2,9,'#788d83');}}
+ const [headX,headY]=points[0];dot(headX,headY,23,'#ebc4a4');dot(headX-8,headY-8,17,'#233c31');
+ dot(points[2][0],points[2][1],7,'#fcfff0');
+ requestAnimationFrame(draw);
+}
+render();requestAnimationFrame(draw);
+</script></body></html>
